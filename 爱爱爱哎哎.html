@@ -1,0 +1,477 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>你是小丑还是完美恋人 | 你的爱情检定器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 增加一点抽象感，但文字可复制 */
+        }
+
+        body {
+            background: #1a1e2b;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Noto Sans', system-ui, -apple-system, '微软雅黑', sans-serif;
+            color: #e2e4f0;
+            padding: 20px;
+        }
+
+        /* 贴吧老哥经典容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 20px 24px 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+            border: 1px solid #2d3348;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffd966, #ff9f4a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .sub {
+            text-align: center;
+            color: #9aa3b8;
+            margin-bottom: 30px;
+            font-size: 0.85rem;
+            border-bottom: 1px dashed #2d3348;
+            padding-bottom: 12px;
+        }
+
+        .sub span {
+            background: #2a2f3f;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+        }
+
+        /* 进度条 */
+        .progress-area {
+            margin-bottom: 20px;
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+        }
+        .progress-bar {
+            background: #2d3348;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ffb347, #ff6b4a);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.2s ease;
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: #0f121c;
+            border-radius: 28px;
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            border: 1px solid #2a2f3f;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .q-num {
+            display: inline-block;
+            background: #ff914d;
+            color: #0f121c;
+            font-weight: bold;
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+        }
+        .q-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .option {
+            background: #181e2a;
+            border-radius: 60px;
+            padding: 12px 20px;
+            border: 1px solid #2e3548;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #242b3c;
+            border-color: #ff914d;
+            transform: scale(0.99);
+        }
+        .option.selected {
+            background: #2a2f44;
+            border-color: #ffaa66;
+            box-shadow: 0 0 0 1px #ffaa66;
+        }
+        .opt-letter {
+            font-weight: bold;
+            background: #2f364c;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: #ffc285;
+        }
+        .opt-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+        /* 按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 12px;
+        }
+        button {
+            background: #282f42;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #e2e4f0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            flex: 1;
+            font-family: inherit;
+        }
+        button.next-btn {
+            background: #ff914d;
+            color: #0f121c;
+            box-shadow: 0 2px 8px rgba(255,145,77,0.3);
+        }
+        button.next-btn:active {
+            transform: scale(0.97);
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* 结果区域 */
+        .result-container {
+            margin-top: 20px;
+            background: #0a0e16;
+            border-radius: 32px;
+            padding: 20px;
+            border: 1px solid #ffaa6644;
+        }
+        .result-badge {
+            text-align: center;
+            font-size: 2.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff0c0, #ffc27a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 12px 0;
+        }
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #ffb347, #ff6b4a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .result-desc {
+            background: #11161f;
+            border-radius: 24px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 6px solid #ff914d;
+            line-height: 1.55;
+        }
+        .result-quote {
+            font-style: italic;
+            background: #00000033;
+            padding: 16px;
+            border-radius: 20px;
+            color: #b9c3e0;
+            font-size: 0.9rem;
+        }
+        .restart-btn {
+            background: #2f3a5c;
+            width: 100%;
+            margin-top: 12px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 24px;
+            color: #5b647b;
+        }
+        @media (max-width: 550px) {
+            .container {
+                padding: 16px;
+            }
+            .q-text {
+                font-size: 1.2rem;
+            }
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>💘 你在恋爱里是什么样的 💘</h1>
+    <div class="sub">⚡ 🦌 · 不准纯属娱乐 ⚡ <span>30道</span></div>
+
+    <div class="progress-area" id="progressArea">
+        <div class="progress-text"><span>🔥 渡劫进度</span><span id="qCounter">0/30</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="quizPanel">
+        <!-- 动态题目渲染 -->
+    </div>
+    <div id="resultPanel" class="result-container hidden"></div>
+</div>
+<footer>🤡 纯属整活 · 测完别破防 🤡  <br> 题目越抽象 答案越离谱</footer>
+
+<script>
+    // ---------- 40种抽象人格数据 (基于题干精炼+贴吧味) ----------
+    const PERSONAS = {
+        1: { name: "完美爱人", tag: "拯救银河系の3D建模", desc: "对象随口说吃草莓，你半夜跑三条街还洗好去蒂。吵架从不隔夜，记得所有小癖好——缝备用被角这种操作属于言情小说抠出来的。跟他恋爱会被惯成废物，因为他连你明天要用的纸巾都塞你包里了。", detail: "你不是记性好，是把ta每一句话都当圣旨存档。遇到他之前你从没想过，原来被爱不是轰轰烈烈，而是半夜那袋带着露水的草莓。" },
+        2: { name: "人形避风港", tag: "护短战神·情绪接盘侠", desc: "她在外面受委屈，回家往你怀里一趴你什么都不问先摸摸头。你的世界观：你哭了就是全世界错了。撸袖子改简历、阴阳怪气帮你骂回去，永远站你这边。", detail: "那个摸摸头比任何安慰都管用，别人给你穿小鞋？你直接给她换双水晶鞋。" },
+        3: { name: "自动投喂机", tag: "保温桶战神", desc: "加班到半夜掐点送饭，三菜一汤水果切兔形。自己饿肚子说减肥，被你发现还嘴硬。每顿饭都在说“我疼你”。", detail: "浪漫实心的，没有鲜花蜡烛，只有深夜热乎的虾仁馄饨。胖了十斤骂他，他憨笑：胖点好抗造。" },
+        4: { name: "情绪暖宝宝", tag: "笨拙の煮糊战士", desc: "你姨妈痛他手忙脚乱煮红糖水、贴暖宝宝、讲冷笑话，最后急哭:咬我胳膊止痛吧。他恨不得替你疼。", detail: "下个月偷偷下裁经期app提前一周熬五红汤。这种人的爱没有技巧，全是感情。" },
+        5: { name: "人间翻译官", tag: "嘴硬外挂字幕组", desc: "你说“没事”他听出“快哄我”，你说“随便”他点你最爱那家店。潜台词自动转译，从不戳破，默默把你想要的变成你拥有的。", detail: "最气人的是你问他怎么懂的，他说：因为你嘴硬的样子特别可爱。" },
+        6: { name: "神·恋爱仙人", tag: "已超凡入圣", desc: "不谈恋爱，因为众生皆苦而你只想超度。佛祖见了都递烟。恋爱? 只会影响我普度众生的速度。嘴上说情感导师，实际单身到涅槃。", detail: "他的境界：看你们爱恨情仇就像看蚂蚁搬家。偶尔发一句‘阿弥陀佛，情关难过’。" },
+        7: { name: "扫地僧", tag: "生活隐藏BOSS", desc: "电脑蓝屏三分钟修好，马桶堵了撸袖子就通，改简历包装成跨部门对接。你问他有什么不会？他想了想：“不会离开你。”土吗？土哭了。", detail: "定海神针般的存在，有他在天塌了也是小事。" },
+        8: { name: "捧场王", tag: "行走美颜相机", desc: "你发张自拍他存壁纸，你煮泡面他夸米其林，连你放屁都说有艺术感。硬把你夸成钻石，他的彩虹屁浓度超标。", detail: "在他眼里你的缺点自带柔光滤镜，让你膨胀到觉得自己能出道。" },
+        9: { name: "哆啦A梦", tag: "四次元口袋", desc: "你说指甲劈了他掏指甲刀，你说渴了他变保温杯，肩膀酸手就搭上来。所有窘境都被提前消灭，让你活得像巨婴。", detail: "你也慢慢学会了在他口袋里放一颗糖，毕竟机器猫也需要被投喂。" },
+        10: { name: "最后一个老实人", tag: "老棉裤型暖男", desc: "不浪漫只会转账，但你生病请假陪你，被欺负第一个冲出去。憋半天说句“废话”然后把你碗里香菜挑走。", detail: "像白开水没滋没味，但你渴的时候只有他能救你命。" },
+        11: { name: "差不多先生", tag: "佛系冒泡困难户", desc: "问啥都“都行”“听你的”，精心打扮说“还行”。不冷不热像白开水，你想踹他一脚让他冒个泡。", detail: "你总想逼他选“我和你妈掉水里”，他思考半天：“你俩都会游泳吧？”你被气笑：算了，差不多就行。" },
+        12: { name: "间歇性话痨", tag: "单线程电竞哑巴", desc: "平时安静如木，一打游戏变解说员。你想谈心他说“等会儿”，然后等到明天。不是冷暴力，是脑子真的只能处理一件事。", detail: "老式收音机，调到一个频道就听不见别的了。但他认真听你说话时，眼神跟打游戏一样专注。" },
+        13: { name: "绝缘体", tag: "实用主义の神", desc: "情人节你暗示要花，他买绿萝回来：“净化空气还能分盆划算。”他的爱等于修电器、买菜、交水电费。不惊艳但皮实。", detail: "绿萝养到枝繁叶茂分盆送同事，你看着那盆绿萝忽然笑了——就像他的爱，不惊艳但皮实。" },
+        14: { name: "🦌🦌🦌 ", tag: "身体力行单机侠", desc: "别人谈恋爱你天天开🦌，把荷尔蒙消耗在深夜浏览器里。觉得现实恋爱麻烦，女人只会影响冲的速度。等想回头发现跟女生聊天都不会了。", detail: "兄弟们劝你节制，你说：你们不懂，这叫自助餐。自助餐吃多了也会营养不良。" },
+        15: { name: "自动抬杠机", tag: "嘴贱避雷针", desc: "你说夕阳好美他接“预报有雨”，你说同事升职“说不定关系户”。不是恶意，纯粹不找点毛病显得不聪明。", detail: "某天你没跟他杠他反而慌了，小声说其实夕阳挺美的，下一句：就是明天有雨。" },
+        16: { name: "拖延症晚期", tag: "改天复改天", desc: "答应下周看展，下下下个月还在改天。唯一不拖的是打游戏秒上线。但你半夜发烧他背你去医院比谁都快。", detail: "他不是懒，是觉得陪你浪漫不如陪你过日子。但你还是想踹他。" },
+        17: { name: "直男拍照手", tag: "丑图生产者", desc: "把你拍成一米二双下巴翻白眼，还得意“原相机最真实”。最后你自己P两小时，他在旁边问：这不差不多吗？", detail: "但他手机相册全是你丑照，一张没删还设成屏保，也许在他眼里你翻白眼的样子也很可爱。" },
+        18: { name: "记仇笔记", tag: "嘀嗒烦人钟", desc: "你去年说他胖今年还能念叨。但不报复就时不时翻出来。像老式挂钟烦人，没了他还觉得少点啥。", detail: "他把你的每句话都当回事，哪怕是气话——这个记仇笔记，其实是爱的备忘录。" },
+        19: { name: "选择困难户", tag: "终极纠结体", desc: "点外卖磨蹭一小时，你饿晕了他还没下单。你摔手机“别吃了！”他松口气“好”。不是不负责，是怕选错让你失望。", detail: "后来你学聪明只给他两个选项，说“不选就默认第一个”，他反而感激你：你真好。" },
+        20: { name: "养生老干部", tag: "双标枸杞侠", desc: "十点催你睡觉，你喝冰可乐他皱眉，自己偷抽烟被抓说“药烟通经络”。泡的枸杞难喝，但你一杯都没剩过。", detail: "这世上除了你爸妈，就剩他最怕你身体出问题。烦是真烦，但暖也是真暖。" },
+        21: { name: "小丑", tag: "🤡 笑川の传承", desc: "经典语录“我没破防，就是觉得有点好笑”。被绿了发朋友圈祝幸福，半夜三点听反方向的钟。嘴上放下了小号天天视奸。", detail: "他活成了一个悖论：清醒地知道自己是小丑，又享受这种自我感动式的深情。" },
+        22: { name: "舔狗", tag: "感动自己单机战神", desc: "女神发“好饿”秒转200，回个“嗯”能高兴一整天。兄弟劝他，他说“她心里有我，只是没说出来”。舔到最后一无所有。", detail: "舔狗不得好死，但他说：我这叫深情。卑微到尘土里但开不出花。" },
+        23: { name: "沸羊羊", tag: "舔狗の终极体", desc: "女神跟别人吃饭他当司机接送，被发好人卡还骄傲。比舔狗更卑微，喜羊羊都懒得打他因为脏手。", detail: "她结婚他随份子钱，喝得烂醉。问他后悔吗，他说：不后悔，至少那几年有盼头。" },
+        24: { name: "ATM", tag: "人肉提款机", desc: "恋爱三个月信用卡刷爆，对方要iPhone16卖血都买。最后人财两空蹲路边啃馒头，还觉得是自己不够有钱。", detail: "真正的爱不会让你卖血，只会让你卖命——但那是心甘情愿卖给她一辈子，不是一次次清空购物车。" },
+        25: { name: "备胎", tag: "预备役の神", desc: "女神每次失恋就找他哭，复合就被拉黑。八年如一日，等着“万一呢”。像个情感创可贴，随叫随到。", detail: "彩票有开奖日，备胎没有。" },
+        26: { name: "工具人", tag: "万能螺丝刀", desc: "修电脑搬行李写论文砍拼多多随叫随到。唯独不叫开房。想表白对方说“我一直把你当最好朋友”。", detail: "下次她说“在吗”，你试着回复“不在”。你会听到心碎的声音，但那是新生的开始。" },
+        27: { name: "普信男/普信女", tag: "普通却过于自信", desc: "长得三分觉得自己八分，追你时说“错过我你再也找不到更好的”。被拒后发朋友圈：有趣的灵魂终究被辜负。", detail: "把自恋当自信，把嘴贱当幽默，把普通当独特。离他远点，因为他的自信有毒。" },
+        28: { name: "中二病晚期", tag: "暗黑复仇者", desc: "吵架先来一段内心独白：“我独自走在复仇的路上。”转身去漫展买塑料草薙剑。相信自己是天选之子。", detail: "他最大的梦想是拯救世界，但连袜子都不会洗。如果你愿意等他长大，那份天真还挺珍贵。" },
+        29: { name: "巨婴", tag: "免费当妈体验卡", desc: "内裤都要你洗，打翻水喊你擦。你生病他点外卖只点自己的，无辜脸“我忘了你也得吃”。提前当妈，还是免费那种。", detail: "唯一的解药是把他扔回他亲妈那里，或者等他被生活毒打后觉醒。" },
+        30: { name: "孤寡青蛙", tag: "理论情圣", desc: "常年单身但天天给别人当情感导师。朋友圈发“智者不入爱河”，晚上偷偷刷恋爱教学视频。", detail: "他不是不想爱，是太怕受伤害。哪天他把那堵墙拆了，也许就能看见爱情了。" },
+        31: { name: "戏精", tag: "奥斯卡在逃", desc: "吵架发朋友圈“心死了”，十分钟后正在吃烧烤。分手要直播，复合要官宣。你只是他剧本里的一个角色。", detail: "有些人恋爱是为了爱，有些人是为了被看见。而他属于后者。" },
+        32: { name: "鸽子王", tag: "咕咕成精", desc: "约好周末看电影当天“加班”，改天“下雨不想出门”。唯一不鸽的是打游戏。他忘了鸽子放多了，人也会飞走的。", detail: "他觉得你已经到手了，不需要再花力气维护。最后你选择永远消失。" },
+        33: { name: "诈骗犯", tag: "AI换脸の噩梦", desc: "网恋三个月照片是AI换脸，奔现来了个大叔还说你不够真诚。钱骗了感情也骗了，建议挂在反诈APP首页。", detail: "你哭的不是钱，是你付出的那些真心。" },
+        34: { name: "海王", tag: "时间管理带师", desc: "同时聊八个，备注全是“客户-李”“表哥-王”。情人节发同一条朋友圈仅一个人可见。累不累啊？", detail: "他拥有那么多人，却从来没有拥有过任何人的真心。" },
+        35: { name: "中央空调", tag: "漏风暖气片", desc: "对你温柔对隔壁桌妹子也温柔。他记得你生理期，也记得给前台递红糖水。不是出轨，是没有边界感。", detail: "爱情不是暖气片，是壁炉——只能为一个人燃烧。" },
+        36: { name: "冷暴力冠军", tag: "冰河世纪缔造者", desc: "吵架就玩失踪，三天后冒出一句“我想静静”。你崩溃大哭他觉得你是疯子。建议跟静静过一辈子。", detail: "他不是不爱你，他是情绪处理能力为零。下辈子投胎当企鹅吧。" },
+        37: { name: "PUA选手", tag: "精神暴君", desc: "天天打击你“除了我谁要你”，你生气他说“开个玩笑”。摧毁你的自信来控制你。遇到赶紧跑，连手机都别要。", detail: "识别方法：你跟他在一起后，是更喜欢自己了还是更讨厌自己了？如果是后者，跑！" },
+        38: { name: "画饼大师", tag: "空头支票王者", desc: "“等有钱了带你环游世界”，三年过去连家门口小卖部都没旅游过。饼画得比山东煎饼还大。", detail: "不是你不愿意等，是你终于知道，他连饼屑都不会给你。" },
+        39: { name: "自爆卡车", tag: "分手恐怖分子", desc: "分手后到处说你坏话，发私密聊天记录。伤敌八百自损一千，也不怕别人觉得他没品位。", detail: "自爆卡车的可悲在于，他炸完之后自己也灰飞烟灭，没人敢再靠近他。" },
+        40: { name: "赛博怨妇", tag: "网抑云代言人", desc: "天天发伤感文案“爱会消失对吗”，配图网抑云截图。其实根本没对象，他爱的是那个在痛苦中的自己。", detail: "建议关掉手机去晒晒太阳，阳光专治矫情。" }
+    };
+
+    // ---------- 30道无厘头抽象题目 (选项映射不同人格权重) ----------
+    // 每个选项对若干人格加1分，最后统计最高分人格
+    const QUESTIONS = [];
+    // 辅助函数: 增加多种人格分数 (构建选项时直接用)
+    function makeOption(text, targets) {
+        return { text, targets }; // targets是persona id数组
+    }
+    // 开始构造30题 (抽象搞笑)
+    QUESTIONS.push({ text: "对象半夜三点说“好饿”，你咋整？", options: [
+        makeOption("A. 立马出门买烧烤+奶茶，跑三条街不带喘", [1,3,9]),
+        makeOption("B. 迷迷糊糊说“冰箱有剩饭，自己微波炉转”，翻身继续睡", [11,16,29]),
+        makeOption("C. 点外卖只点一份，你吃我看着，问就是减肥", [3,10,24]),
+        makeOption("D. 开始吟唱: 深夜进食伤脾胃，明早给你熬粥嗷", [20,4,13])
+    ]});
+    QUESTIONS.push({ text: "对象跟你吵架，气得要收拾行李走人，你怎么办？", options: [
+        makeOption("A. 一把抱住，先认错不管谁的错，再递台阶", [1,2,5]),
+        makeOption("B. 冷处理，躲进厕所打游戏等她消气", [36,16,12]),
+        makeOption("C. 发条伤感朋友圈：终究是一个人扛下了所有", [31,40,21]),
+        makeOption("D. 开始理性辩论，逐条分析谁对谁错，最后把她气哭", [15,37,27])
+    ]});
+    QUESTIONS.push({ text: "对象想要惊喜，但你经济紧张，你会?", options: [
+        makeOption("A. 手工做礼物+手写信，主打一个走心", [1,2,10]),
+        makeOption("B. 画大饼：等发工资给你买LV", [38,24,34]),
+        makeOption("C. 假装没听到，转移话题问她吃不吃烤红薯", [11,16,35]),
+        makeOption("D. 找八个朋友借网贷也要买最新款iPhone", [24,22,23])
+    ]});
+    QUESTIONS.push({ text: "你和对象出去旅游，迷路了，你第一反应？", options: [
+        makeOption("A. 打开地图耐心找，同时安慰她别慌", [7,9,2]),
+        makeOption("B. “都怪你选的地方！”开始甩锅", [15,37,39]),
+        makeOption("C. 掏出手机拍照发朋友圈“人生亦是迷途”", [31,40,21]),
+        makeOption("D. 蹲在路边等有缘人带路，顺便啃面包", [19,16,30])
+    ]});
+    QUESTIONS.push({ text: "朋友说你对象坏话，你咋做？", options: [
+        makeOption("A. 当场翻脸，谁骂她我跟谁急", [2,1,7]),
+        makeOption("B. 心里不舒服但嘴上打哈哈，回去偷偷emo", [21,25,18]),
+        makeOption("C. 跟我朋友一起吐槽，甚至爆黑料", [39,34,37]),
+        makeOption("D. 无所谓，反正对象也经常换", [34,30,14])
+    ]});
+    // 继续快速构造至30题 (保持抽象，覆盖各种人格)
+    for(let i=6;i<=30;i++){
+        let txt = "";
+        let ops = [];
+        if(i===6) txt = "对象让你删掉前任微信，你？", ops = [makeOption("A. 秒删，还要录屏证明",[1,2,10]),makeOption("B. 嘴上答应，建个小号加回来",[34,22,38]),makeOption("C. “只是躺列而已，你要信任我”",[35,36,11]),makeOption("D. 发一条仅她可见的伤感小作文",[31,40,21])];
+        else if(i===7) txt = "约会时你拉肚子霸占厕所一小时，出来对象黑脸，你？", ops = [makeOption("A. 递上湿纸巾+提前买好的奶茶哄",[1,4,5]),makeOption("B. “人有三急，你至于吗？”",[15,36,37]),makeOption("C. 直接跪下“我错了我错了我错了”",[22,23,25]),makeOption("D. 你生气也怪可爱的，拍张丑照留念",[17,8,18])];
+        else if(i===8) txt = "看到对象和异性同事单独吃饭，你内心？", ops = [makeOption("A. 直接走过去笑嘻嘻加入",[35,2,34]),makeOption("B. 回家阴阳怪气三天",[18,15,21]),makeOption("C. 发朋友圈“终究是错付了”暗示",[31,40,36]),makeOption("D. 默默打开探探找平衡",[34,14,27])];
+        else if(i===9) txt = "对象让你帮忙砍拼多多，你？", ops = [makeOption("A. 立刻下载APP帮砍，还问够不够",[9,26,1]),makeOption("B. 复制链接发到10个群，卷死别人",[26,22,8]),makeOption("C. 假装没看到消息，晚上回“刚在开会”",[16,36,38]),makeOption("D. 发个红包说“自己买，别砍了”",[24,10,13])];
+        else if(i===10) txt = "你觉得爱情里最重要是？", ops = [makeOption("A. 懂我的嘴硬和潜台词",[5,1,2]),makeOption("B. 钱给够，其他无所谓",[24,38,34]),makeOption("C. 天天黏在一起 烦死对方",[29,35,4]),makeOption("D. 互不打扰，各自安好，偶尔双排",[30,36,12])];
+        else if(i===11) txt = "对象说“我好像胖了”，标准回答？", ops = [makeOption("A. 没胖，你真比以前瘦了",[8,1,4]),makeOption("B. 确实，明天开始陪你跑步",[20,13,10]),makeOption("C. 没事，胖了我也要，正好抗揍",[2,3,7]),makeOption("D. 沉默三秒说：嗯，奶茶少喝点",[15,11,37])];
+        else if(i===12) txt = "对象深夜emo给你发60秒语音方阵，你？", ops = [makeOption("A. 逐条听完，打电话过去温柔安慰",[2,4,5]),makeOption("B. 回“抱抱，会好的”，然后刷抖音",[16,11,36]),makeOption("C. 也发60秒吐槽自己更惨",[21,31,15]),makeOption("D. 截图发兄弟群：看，又开始作了",[39,27,34])];
+        else if(i===13) txt = "你打游戏连跪，对象还一直给你发消息，你？", ops = [makeOption("A. 挂机回消息，输了就输了",[1,2,3]),makeOption("B. 回“打完这局宝贝”，然后打了十局",[12,16,32]),makeOption("C. 暴躁回复“别烦，看不到我在忙？”",[36,15,37]),makeOption("D. 直接开语音让她听你激情指挥队友",[12,28,14])];
+        else if(i===14) txt = "对象过生日，你准备了什么？", ops = [makeOption("A. 亲手做的蛋糕+手工相册",[1,3,8]),makeOption("B. 转账5200，备注“拿去花”",[24,10,38]),makeOption("C. 忘记当天，第二天补一句“生日快乐”",[16,32,36]),makeOption("D. 带她去漫展买塑料剑，cos拯救世界",[28,14,31])];
+        else if(i===15) txt = "你发现对象手机里存了前任的照片，你？", ops = [makeOption("A. 直接问，但不会无理取闹",[5,1,18]),makeOption("B. 偷偷删掉，心里记仇",[18,21,39]),makeOption("C. 无所谓，谁还没个过去",[35,11,30]),makeOption("D. 你也存八个异性的照片，卷回去",[34,27,37])];
+        else if(i===16) txt = "跟对象逛街，她盯着橱窗里的包看了三秒，你？", ops = [makeOption("A. 记在心里，下个月偷偷买给她",[1,9,3]),makeOption("B. “喜欢？等双十一打折再看看”",[38,16,13]),makeOption("C. “走吧，这种包不实用，买菜都装不了”",[13,15,11]),makeOption("D. 直接刷爆卡买下，然后吃泡面三个月",[24,22,23])];
+        else if(i===17) txt = "你的恋爱座右铭？", ops = [makeOption("A. 爱是常觉亏欠，把她宠上天",[1,2,7]),makeOption("B. 智者不入爱河，铁锅只炖大鹅",[30,14,40]),makeOption("C. 爱会消失，钱不会",[24,38,27]),makeOption("D. 主打一个陪伴，有事您说话",[26,35,10])];
+        else if(i===18) txt = "对象感冒了，你的操作是？", ops = [makeOption("A. 熬姜汤+物理降温+请假陪护",[4,3,20]),makeOption("B. “多喝热水，早点睡”",[11,16,36]),makeOption("C. 下单外卖感冒药，备注：放门口",[26,32,13]),makeOption("D. 自责哭出来“都怪我昨晚没给你盖被子”",[4,22,21])];
+        else if(i===19) txt = "你跟对象吵架后，半夜谁先低头？", ops = [makeOption("A. 不超过三小时，我主动递台阶",[1,2,5]),makeOption("B. 冷战，看谁憋得久",[36,18,15]),makeOption("C. 发个搞笑视频试探",[8,21,31]),makeOption("D. 分手，然后发小作文长篇控诉",[39,37,27])];
+        else if(i===20) txt = "如何看待“恋爱脑”？", ops = [makeOption("A. 我就是，爱一个人就要掏心掏肺",[1,2,22]),makeOption("B. 纯纯小丑，智者独美",[30,14,40]),makeOption("C. 适度恋爱脑有益身心健康",[4,5,8]),makeOption("D. 恋爱脑不如搞钱脑",[24,38,27])];
+        else if(i===21) txt = "对象突然问你“你爱我什么？”", ops = [makeOption("A. 列举具体细节: 你笑起来的酒窝...",[1,5,8]),makeOption("B. “爱一个人需要理由吗？”",[28,31,21]),makeOption("C. “废话，不然跟你在一起图你放屁响？”",[10,15,17]),makeOption("D. 憋半天：你睫毛挺长",[10,13,11])];
+        else if(i===22) txt = "前任半夜发消息“在吗”，你？", ops = [makeOption("A. 不回，直接拉黑",[1,2,7]),makeOption("B. 回“在，怎么了”然后聊到天亮",[22,25,21]),makeOption("C. 截图发给现任邀功",[5,18,39]),makeOption("D. 约出来见一面，看看她想干嘛",[34,38,33])];
+        else if(i===23) txt = "最不能接受对象哪种行为？", ops = [makeOption("A. 冷暴力玩消失",[36,2,5]),makeOption("B. 养鱼暧昧聊骚",[34,35,37]),makeOption("C. 天天打击我pua我",[37,27,39]),makeOption("D. 画饼不兑现",[38,24,16])];
+        else if(i===24) txt = "你觉得在爱情里你更像哪种动物？", ops = [makeOption("A. 忠犬八公",[22,23,10]),makeOption("B. 高冷猫猫",[36,30,14]),makeOption("C. 勤劳蜜蜂",[3,9,26]),makeOption("D. 树懒",[16,11,19])];
+        else if(i===25) txt = "朋友劝你分手，你会？", ops = [makeOption("A. 当场绝交，我对象轮不到你说",[2,1,7]),makeOption("B. 犹豫不决，开始纠结",[19,25,18]),makeOption("C. 谢谢兄弟，晚上回去就分",[39,27,37]),makeOption("D. 反手劝朋友也分手",[31,15,21])];
+        else if(i===26) txt = "对象送你一个丑到爆炸的手工礼物，你？", ops = [makeOption("A. 感动哭，发朋友圈炫耀",[8,1,2]),makeOption("B. “呃，下次别做了，浪费毛线”",[15,13,11]),makeOption("C. 偷偷扔掉说弄丢了",[16,36,38]),makeOption("D. 挂闲鱼卖掉",[24,27,34])];
+        else if(i===27) txt = "你失恋后一般怎么疗伤？", ops = [makeOption("A. 喝酒痛哭找兄弟倾诉",[21,40,30]),makeOption("B. 马上开始下一段",[34,27,33]),makeOption("C. 健身学习提升自己",[7,20,2]),makeOption("D. 疯狂打游戏，开摆",[12,14,16])];
+        else if(i===28) txt = "如果恋爱是场游戏，你的定位是？", ops = [makeOption("A. 奶妈，无限加血",[1,3,4]),makeOption("B. 坦克，抗伤背锅",[2,7,26]),makeOption("C. 刺客，随时跑路",[34,36,39]),makeOption("D. 泉水指挥官，只bb不操作",[15,31,12])];
+        else if(i===29) txt = "对象说“我们结婚吧”，你第一反应？", ops = [makeOption("A. 单膝跪地，现在就去领证",[1,2,10]),makeOption("B. “等我攒够首付再说”",[38,16,24]),makeOption("C. “你认真的？我还没玩够”",[14,34,36]),makeOption("D. 发朋友圈：被求婚了，兄弟们随份子",[31,40,21])];
+        else if(i===30) txt = "用一句话描述你的爱情观", ops = [makeOption("A. 要么不开始，要么一辈子",[1,7,10]),makeOption("B. 及时行乐，不行就换",[34,27,14]),makeOption("C. 随缘，佛系躺平",[30,11,19]),makeOption("D. 相信爱情但不信会发生在我身上",[21,40,25])];
+        // 动态增加
+        if(!txt) { txt = `抽象问题${i}: 你对象把你steam库存全删了，你？`; ops = [makeOption("A. 原谅她，再买一份",[1,3]),makeOption("B. 分手，游戏如命",[15,36]),makeOption("C. 偷偷注册小号继续玩",[12,16]),makeOption("D. 把她口红全掰断",[39,37])];}
+        QUESTIONS.push({ text: txt, options: ops });
+    }
+    // 确保正好30题
+    while(QUESTIONS.length<30) QUESTIONS.push({ text: "补充灵魂拷问：你对象拉屎没冲干净，你会？", options: [makeOption("A.默默冲掉",[1,7]),makeOption("B.拍照发给她看",[17,31]),makeOption("C.三天不理她",[36,15]),makeOption("D.写进小本本",[18,21])] });
+    if(QUESTIONS.length>30) QUESTIONS.length = 30;
+
+    let currentIdx = 0;
+    let answers = new Array(30).fill(null);
+    let scoreMap = new Array(41).fill(0); // 1-40
+
+    function renderQuestion(){
+        if(currentIdx >= QUESTIONS.length){
+            showResult();
+            return;
+        }
+        const q = QUESTIONS[currentIdx];
+        let html = `<div class="question-card"><div class="q-num">💢 第${currentIdx+1}关</div><div class="q-text">${q.text}</div><div class="options">`;
+        q.options.forEach((opt,idx)=>{
+            const letter = String.fromCharCode(65+idx);
+            const isSelected = answers[currentIdx] === idx;
+            html += `<div class="option ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
+                        <div class="opt-letter">${letter}</div>
+                        <div class="opt-text">${opt.text}</div>
+                    </div>`;
+        });
+        html += `</div></div><div class="nav-buttons"><button id="prevBtn" ${currentIdx===0?'disabled style="opacity:0.5"':''}>🔙 上一题</button><button id="nextBtn" class="next-btn">🚀 ${answers[currentIdx]!==null?'下一题':'随便选个 →'}</button></div>`;
+        document.getElementById("quizPanel").innerHTML = html;
+        document.getElementById("qCounter").innerText = `${currentIdx+1}/${QUESTIONS.length}`;
+        document.getElementById("progressFill").style.width = `${((currentIdx+1)/QUESTIONS.length)*100}%`;
+        document.querySelectorAll(".option").forEach(el=>{
+            el.addEventListener("click",(e)=>{
+                const idxVal = parseInt(el.dataset.optIndex);
+                answers[currentIdx] = idxVal;
+                renderQuestion();
+            });
+        });
+        document.getElementById("prevBtn")?.addEventListener("click",()=>{
+            if(currentIdx>0) currentIdx--;
+            renderQuestion();
+        });
+        document.getElementById("nextBtn")?.addEventListener("click",()=>{
+            if(answers[currentIdx]===null){
+                alert("老哥，好歹选一个啊，别跟鸽子王似的！");
+                return;
+            }
+            if(currentIdx+1 < QUESTIONS.length){
+                currentIdx++;
+                renderQuestion();
+            } else {
+                // 计算最终得分
+                computeResult();
+                showResult();
+            }
+        });
+    }
+
+    function computeResult(){
+        scoreMap.fill(0);
+        for(let i=0;i<answers.length;i++){
+            let optIdx = answers[i];
+            if(optIdx===null) continue;
+            let targets = QUESTIONS[i].options[optIdx].targets;
+            if(targets) targets.forEach(pid=>{ if(pid>=1 && pid<=40) scoreMap[pid]++; });
+        }
+    }
+
+    function showResult(){
+        let maxScore = -1, bestId = 1;
+        for(let i=1;i<=40;i++){
+            if(scoreMap[i]>maxScore){ maxScore=scoreMap[i]; bestId=i; }
+        }
+        const p = PERSONAS[bestId] || PERSONAS[1];
+        document.getElementById("quizPanel").classList.add("hidden");
+        document.getElementById("resultPanel").classList.remove("hidden");
+        const resultHtml = `<div class="result-badge">⚡ 原来是这样 ⚡</div>
+        <div class="result-title">「 ${p.name} 」</div>
+        <div style="text-align:center;margin:8px 0">🏷️ ${p.tag}</div>
+        <div class="result-desc">${p.desc}</div>
+        <div class="result-quote">📝 老哥锐评：${p.detail}</div>
+        <button class="restart-btn" id="restartBtn">🔄 重开一把 再测一次 🔄</button>`;
+        document.getElementById("resultPanel").innerHTML = resultHtml;
+        document.getElementById("restartBtn").addEventListener("click",()=>{
+            answers.fill(null);
+            currentIdx=0;
+            scoreMap.fill(0);
+            document.getElementById("quizPanel").classList.remove("hidden");
+            document.getElementById("resultPanel").classList.add("hidden");
+            renderQuestion();
+        });
+    }
+    renderQuestion();
+</script>
+</body>
+</html>
+```
